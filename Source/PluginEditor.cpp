@@ -311,12 +311,15 @@ EchoShapeAudioProcessorEditor::~EchoShapeAudioProcessorEditor()
 {
     stopTimer();
     // Restore exactly the value that was present before Freeze.
-    feedbackSlider.setValue (
-        feedbackBeforeFreeze,
-        juce::sendNotificationSync);
-
-    freezeActive = false;
-    audioProcessor.setFreeze (freezeActive);
+//    if (freezeActive)
+//    {
+//        feedbackSlider.setValue (
+//            feedbackBeforeFreeze,
+//            juce::sendNotificationSync);
+//
+//        freezeActive = false;
+//        audioProcessor.setFreeze (false);
+//    }
 }
 
 //==============================================================================
