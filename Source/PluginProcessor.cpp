@@ -9,17 +9,19 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+namespace EchoShape{
+
 //==============================================================================
 EchoShapeAudioProcessor::EchoShapeAudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
-     : AudioProcessor (BusesProperties()
-                     #if ! JucePlugin_IsMidiEffect
-                      #if ! JucePlugin_IsSynth
-                       .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
-                      #endif
-                       .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
-                     #endif
-                       ), parameters (*this, nullptr, "PARAMETERS", createParameterLayout())
+: AudioProcessor (BusesProperties()
+#if ! JucePlugin_IsMidiEffect
+#if ! JucePlugin_IsSynth
+                  .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
+#endif
+                  .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
+#endif
+                  ), parameters (*this, nullptr, "PARAMETERS", createParameterLayout())
 #endif
 {
 }
@@ -34,21 +36,21 @@ EchoShapeAudioProcessor::createParameterLayout()
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
     
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"time",1},
-        "Time",
-        juce::NormalisableRange<float>(0.01f, 2.0f, 0.01f),
-        0.25f));
+                                                                 juce::ParameterID{"time",1},
+                                                                 "Time",
+                                                                 juce::NormalisableRange<float>(0.01f, 2.0f, 0.01f),
+                                                                 0.25f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"feedback",1},
-        "Feedback",
-        juce::NormalisableRange<float>(0.0f, 1.0f, 0.01f),
-        0.3f));
+                                                                 juce::ParameterID{"feedback",1},
+                                                                 "Feedback",
+                                                                 juce::NormalisableRange<float>(0.0f, 1.0f, 0.01f),
+                                                                 0.3f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"wet",1},
-        "Wet",
-        juce::NormalisableRange<float>(0.0f, 1.0f, 0.01),
-        0.5f));
-
+                                                                 juce::ParameterID{"wet",1},
+                                                                 "Wet",
+                                                                 juce::NormalisableRange<float>(0.0f, 1.0f, 0.01),
+                                                                 0.5f));
+    
     return { params.begin(), params.end() };
 }
 
@@ -60,29 +62,29 @@ const juce::String EchoShapeAudioProcessor::getName() const
 
 bool EchoShapeAudioProcessor::acceptsMidi() const
 {
-   #if JucePlugin_WantsMidiInput
+#if JucePlugin_WantsMidiInput
     return true;
-   #else
+#else
     return false;
-   #endif
+#endif
 }
 
 bool EchoShapeAudioProcessor::producesMidi() const
 {
-   #if JucePlugin_ProducesMidiOutput
+#if JucePlugin_ProducesMidiOutput
     return true;
-   #else
+#else
     return false;
-   #endif
+#endif
 }
 
 bool EchoShapeAudioProcessor::isMidiEffect() const
 {
-   #if JucePlugin_IsMidiEffect
+#if JucePlugin_IsMidiEffect
     return true;
-   #else
+#else
     return false;
-   #endif
+#endif
 }
 
 double EchoShapeAudioProcessor::getTailLengthSeconds() const
@@ -93,7 +95,7 @@ double EchoShapeAudioProcessor::getTailLengthSeconds() const
 int EchoShapeAudioProcessor::getNumPrograms()
 {
     return 1;   // NB: some hosts don't cope very well if you tell them there are 0 programs,
-                // so this should be at least 1, even if you're not really implementing programs.
+    // so this should be at least 1, even if you're not really implementing programs.
 }
 
 int EchoShapeAudioProcessor::getCurrentProgram()
@@ -126,7 +128,7 @@ void EchoShapeAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     
     inputSpectrumAnalyzer.setSampleRate(sampleRate);
     outputSpectrumAnalyzer.setSampleRate(sampleRate);
-
+    
     inputSpectrumAnalyzer.reset();
     outputSpectrumAnalyzer.reset();
     
@@ -166,26 +168,26 @@ void EchoShapeAudioProcessor::releaseResources()
 #ifndef JucePlugin_PreferredChannelConfigurations
 bool EchoShapeAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-  #if JucePlugin_IsMidiEffect
+#if JucePlugin_IsMidiEffect
     juce::ignoreUnused (layouts);
     return true;
-  #else
+#else
     // This is the place where you check if the layout is supported.
     // In this template code we only support mono or stereo.
     // Some plugin hosts, such as certain GarageBand versions, will only
     // load plugins that support stereo bus layouts.
     if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::mono()
-     && layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
+        && layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
         return false;
-
+    
     // This checks if the input layout matches the output layout
-   #if ! JucePlugin_IsSynth
+#if ! JucePlugin_IsSynth
     if (layouts.getMainOutputChannelSet() != layouts.getMainInputChannelSet())
         return false;
-   #endif
-
+#endif
+    
     return true;
-  #endif
+#endif
 }
 #endif
 
@@ -194,7 +196,7 @@ void EchoShapeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
-
+    
     // In case we have more outputs than inputs, this code clears any output
     // channels that didn't contain input data, (because these aren't
     // guaranteed to be empty - they may contain garbage).
@@ -203,7 +205,7 @@ void EchoShapeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     // this code if your algorithm always overwrites all the output channels.
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
-
+    
     // This is the place where you'd normally do the guts of your plugin's
     // audio processing...
     // Make sure to reset the state if your inner loop is processing
@@ -212,42 +214,42 @@ void EchoShapeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     // interleaved by keeping the same state.
     
     const auto numSamples =
-            static_cast<std::size_t>(buffer.getNumSamples());
+    static_cast<std::size_t>(buffer.getNumSamples());
     const auto numChannels =
-            std::min(
-                static_cast<std::size_t>(buffer.getNumChannels()),
-                NumChannels);
+    std::min(
+             static_cast<std::size_t>(buffer.getNumChannels()),
+             NumChannels);
     
     // TODO: analyze sum of left and right channels
     // TODO: both in input and output
     
     // analyze input spectrum before processing
     inputSpectrumAnalyzer.processBlock(
-        buffer.getReadPointer(0),
-        buffer.getNumSamples());
+                                       buffer.getReadPointer(0),
+                                       buffer.getNumSamples());
     
     for (int channel = 0; channel < numChannels; ++channel)
     {
         feedbackDelay_[channel].process(
-                    buffer.getWritePointer(
-                        static_cast<int>(channel)),
-                    numSamples);
+                                        buffer.getWritePointer(
+                                                               static_cast<int>(channel)),
+                                        numSamples);
     }
     
     // analyze output spectrum after processing
     outputSpectrumAnalyzer.processBlock(
-        buffer.getReadPointer(0),
-        buffer.getNumSamples());
+                                        buffer.getReadPointer(0),
+                                        buffer.getNumSamples());
     
     // ============================================================
     // MAKE LATEST DATA AVAILABLE TO GUI
     // ============================================================
-
+    
     spectrumData.publishInput(
-        inputSpectrumAnalyzer.getSpectrum());
-
+                              inputSpectrumAnalyzer.getSpectrum());
+    
     spectrumData.publishOutput(
-        outputSpectrumAnalyzer.getSpectrum());
+                               outputSpectrumAnalyzer.getSpectrum());
 }
 
 //==============================================================================
@@ -262,89 +264,89 @@ juce::AudioProcessorEditor* EchoShapeAudioProcessor::createEditor()
 }
 
 void EchoShapeAudioProcessor::getStateInformation(
-    juce::MemoryBlock& destData)
+                                                  juce::MemoryBlock& destData)
 {
     juce::ValueTree state("EchoShapeState");
-
+    
     state.setProperty(
-        "version",
-        1,
-        nullptr);
-
+                      "version",
+                      1,
+                      nullptr);
+    
     // ============================================================
     // EQ state
     // ============================================================
     
     state.addChild(
-        createEQState(),
-        -1,
-        nullptr);
+                   createEQState(),
+                   -1,
+                   nullptr);
     
     // ============================================================
     // Effect parameters
     // ============================================================
     
     state.addChild(
-        parameters.copyState(),
-        -1,
-        nullptr);
+                   parameters.copyState(),
+                   -1,
+                   nullptr);
     
     // ============================================================
     // Serialize
     // ============================================================
-
+    
     if (auto xml = state.createXml())
         copyXmlToBinary(*xml, destData);
 }
 
 void EchoShapeAudioProcessor::setStateInformation(
-    const void* data,
-    int sizeInBytes)
+                                                  const void* data,
+                                                  int sizeInBytes)
 {
     auto xml = getXmlFromBinary(
-        data,
-        sizeInBytes);
-
+                                data,
+                                sizeInBytes);
+    
     if (xml == nullptr)
         return;
-
+    
     if (!xml->hasTagName("EchoShapeState"))
         return;
-
+    
     juce::ValueTree state =
-        juce::ValueTree::fromXml(*xml);
-
+    juce::ValueTree::fromXml(*xml);
+    
     if (!state.isValid())
         return;
-
+    
     // ============================================================
     // Version
     // ============================================================
-
+    
     const int version =
-        state.getProperty("version", 1);
-
+    state.getProperty("version", 1);
+    
     // Future migration code can go here.
     juce::ignoreUnused(version);
     
     // ============================================================
     // Effect parameters
     // ============================================================
-
+    
     auto parameterState =
-        state.getChildWithName(
-            parameters.state.getType());
-
+    state.getChildWithName(
+                           parameters.state.getType());
+    
     if (parameterState.isValid())
         parameters.replaceState(parameterState);
-
+    
     // ============================================================
     // EQ state
     // ============================================================
-
+    
     auto eqState =
-        state.getChildWithName("EQState");
-
+    state.getChildWithName("EQState");
+    
     if (eqState.isValid())
         restoreEQState(eqState);
 }
@@ -352,42 +354,42 @@ void EchoShapeAudioProcessor::setStateInformation(
 juce::ValueTree EchoShapeAudioProcessor::createEQState() const
 {
     juce::ValueTree state("EQState");
-
+    
     for (std::size_t i = 0;
          i < EQState::NumBands;
          ++i)
     {
         state.setProperty(
-            "gain_" + juce::String(i),
-            eqState.gains[i],
-            nullptr);
+                          "gain_" + juce::String(i),
+                          eqState.gains[i],
+                          nullptr);
     }
-
+    
     return state;
 }
 
 bool EchoShapeAudioProcessor::restoreEQState(
-    const juce::ValueTree& state)
+                                             const juce::ValueTree& state)
 {
     if (!state.isValid() ||
         !state.hasType("EQState"))
         return false;
-
+    
     EQState newState;
-
+    
     for (std::size_t i = 0;
          i < EQState::NumBands;
          ++i)
     {
         newState.gains[i] =
-            static_cast<float>(
-                state.getProperty(
-                    "gain_" + juce::String(i),
-                    0.0f));
+        static_cast<float>(
+                           state.getProperty(
+                                             "gain_" + juce::String(i),
+                                             0.0f));
     }
-
+    
     setEQState(newState);
-
+    
     return true;
 }
 
@@ -421,21 +423,21 @@ void EchoShapeAudioProcessor::setGains(const GraphicEQ::Gains& gains){
 float EchoShapeAudioProcessor::getGain(std::size_t band) const{
     if (band >= GraphicEQ::NumBands)
         return 0.0f;
-
+    
     return feedbackDelay_[0].getEQGain(band);
 }
 
 GraphicEQ::Gains EchoShapeAudioProcessor::getGains() const
 {
     GraphicEQ::Gains gains{};
-
+    
     for (std::size_t i = 0;
          i < GraphicEQ::NumBands;
          ++i)
     {
         gains[i] = eqState.gains[i];
     }
-
+    
     return gains;
 }
 
@@ -445,10 +447,10 @@ EQState EchoShapeAudioProcessor::getEQState() const
 }
 
 void EchoShapeAudioProcessor::setEQState(
-    const EQState& state)
+                                         const EQState& state)
 {
     eqState = state;
-
+    
     for (auto& fd : feedbackDelay_)
         fd.setEQGains(eqState.gains);
     
@@ -456,9 +458,11 @@ void EchoShapeAudioProcessor::setEQState(
     sendChangeMessage();
 }
 
+}
+
 //==============================================================================
 // This creates new instances of the plugin..
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new EchoShapeAudioProcessor();
+    return new EchoShape::EchoShapeAudioProcessor();
 }
